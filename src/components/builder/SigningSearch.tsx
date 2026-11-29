@@ -1,4 +1,5 @@
 "use client";
+import { Plus, Search, UserPlus, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import type { IncomingMoveType, Move, MovePrice } from "@/domain/move";
 import { POSITIONS, type Player, type Position } from "@/domain/player";
@@ -54,28 +55,33 @@ export function SigningSearch({
 
   if (!open) {
     return (
-      <button className="primary" onClick={() => setOpen(true)}>
-        + {t("addSigning")}
-      </button>
+      <div className="signing-bar">
+        <button className="btn-primary" onClick={() => setOpen(true)}>
+          <Plus size={16} strokeWidth={2.25} /> {t("addSigning")}
+        </button>
+      </div>
     );
   }
 
   return (
-    <div className="signing-search card">
-      <div className="row spread wrap gap">
-        <select value={type} onChange={(e) => setType(e.target.value as IncomingMoveType)}>
+    <div className="signing-search">
+      <div className="signing-bar">
+        <select aria-label={t("moveType")} value={type} onChange={(e) => setType(e.target.value as IncomingMoveType)}>
           {(["purchase", "releaseClausePurchase", "freeSigning", "loanIn"] as const).map((ty) => (
             <option key={ty} value={ty}>
               {t(`move_${ty}` as MessageKey)}
             </option>
           ))}
         </select>
-        <input autoFocus className="grow" placeholder={t("searchPlayer")} value={q} onChange={(e) => setQ(e.target.value)} />
-        <button className="secondary" onClick={() => setCustom(!custom)}>
-          {t("createCustomPlayer")}
+        <div className="search-input">
+          <Search size={16} strokeWidth={1.75} />
+          <input autoFocus placeholder={t("searchPlayer")} aria-label={t("searchPlayer")} value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <button className="btn-ghost" aria-pressed={custom} onClick={() => setCustom(!custom)}>
+          <UserPlus size={16} strokeWidth={1.75} /> {t("createCustomPlayer")}
         </button>
-        <button className="link" onClick={() => setOpen(false)}>
-          ✕
+        <button className="icon-btn" aria-label={t("cancel")} onClick={() => setOpen(false)}>
+          <X size={18} strokeWidth={1.75} />
         </button>
       </div>
       {custom && (
@@ -86,18 +92,22 @@ export function SigningSearch({
           }}
         />
       )}
-      {!rows && <p className="muted">{t("loading")}</p>}
+      {!rows && <div className="skeleton" aria-label={t("loading")} />}
+      {rows && !custom && q.trim().length < 2 && <p className="search-empty">{t("typeToSearch")}</p>}
+      {rows && q.trim().length >= 2 && results.length === 0 && <p className="search-empty">{t("noResults")}</p>}
       <ul className="search-results">
         {results.map((r) => (
           <li key={r[0]}>
             <button onClick={() => add(marketRowToPlayer(r))}>
-              <span className="pos-tag">{t(`pos_${r[2]}` as MessageKey)}</span>
-              <strong>{r[1]}</strong>
-              <span className="muted">
-                {r[7]} · {r[8]}
+              <span className={`pos-tag pos-${r[2]}`}>{t(`pos_${r[2]}` as MessageKey)}</span>
+              <span>
+                <span className="r-name">{r[1]}</span>
+                <br />
+                <span className="r-club">
+                  {r[7]} · {r[8]}
+                </span>
               </span>
-              <span className="grow" />
-              <span>{formatUsd(r[5], locale)}</span>
+              <span className="r-value">{formatUsd(r[5], locale)}</span>
             </button>
           </li>
         ))}
@@ -115,7 +125,7 @@ function CustomPlayerForm({ onCreate }: { onCreate: (p: Player) => void }) {
   const [value, setValue] = useState("");
   return (
     <form
-      className="custom-player row wrap gap"
+      className="custom-player"
       onSubmit={(e) => {
         e.preventDefault();
         if (!name.trim()) return;
@@ -146,7 +156,7 @@ function CustomPlayerForm({ onCreate }: { onCreate: (p: Player) => void }) {
         {t("birthDate")} <input type="date" value={birthDate} onChange={(e) => setBirthDate(e.target.value)} />
       </label>
       <input type="number" min={0} step={0.1} placeholder={`${t("movePrice")} (M)`} value={value} onChange={(e) => setValue(e.target.value)} />
-      <button className="primary" type="submit">
+      <button className="btn-primary" type="submit">
         {t("add")}
       </button>
     </form>

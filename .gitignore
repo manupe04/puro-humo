@@ -42,3 +42,4 @@ next-env.d.ts
 
 # data layer raw API cache (never commit)
 /data/cache/
+/out/

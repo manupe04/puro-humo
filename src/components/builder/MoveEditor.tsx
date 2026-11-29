@@ -1,4 +1,5 @@
 "use client";
+import { RotateCcw } from "lucide-react";
 import { INCOMING_MOVE_TYPES, OUTGOING_MOVE_TYPES, type Move, type MovePrice, type MoveType } from "@/domain/move";
 import type { MessageKey } from "@/i18n/messages";
 import { useI18n } from "@/i18n/I18nProvider";
@@ -92,10 +93,14 @@ export function MoveEditor({
             onChange={(usd) => set({ price: { usd: usd ?? 0, origin: "custom" } } as Partial<Move>)}
           />
           <span className={`origin origin-${move.price.origin}`}>
-            {t(`priceOrigin_${move.price.origin}` as MessageKey)}
+            <b>{t(`priceOrigin_${move.price.origin}` as MessageKey)}</b>
             {move.price.origin === "custom" && (
-              <button className="link" onClick={() => set({ price: defaultPrice } as Partial<Move>)}>
-                ↺ {formatUsd(defaultPrice.usd, locale)}
+              <button
+                className="btn-quiet"
+                onClick={() => set({ price: defaultPrice } as Partial<Move>)}
+                title={t(`priceOrigin_${defaultPrice.origin}` as MessageKey)}
+              >
+                <RotateCcw size={13} /> {formatUsd(defaultPrice.usd, locale)}
               </button>
             )}
           </span>
@@ -152,7 +157,7 @@ export function MoveEditor({
         </>
       )}
       {move.type === "loanIn" && move.purchaseOptionUsd !== undefined && (
-        <p className="muted tiny-text">{t("purchaseOptionInfo")}</p>
+        <p className="field-note">{t("purchaseOptionInfo")}</p>
       )}
     </div>
   );
@@ -167,6 +172,6 @@ export function MoveSummary({ move }: { move: Move }) {
   if ((move.type === "loanIn" || move.type === "loanOut") && move.loanFeeUsd) bits.push(`${t("loanFee")}: ${formatUsd(move.loanFeeUsd, locale)}`);
   if (move.type === "loanIn" && move.purchaseOptionUsd) bits.push(`${t("purchaseOption")}: ${formatUsd(move.purchaseOptionUsd, locale)}`);
   if (move.type === "release" && move.severanceUsd) bits.push(`${t("severance")}: ${formatUsd(move.severanceUsd, locale)}`);
-  if ("destination" in move && move.destination) bits.push(`→ ${move.destination}`);
+  if ("destination" in move && move.destination) bits.push(`${t("destination")}: ${move.destination}`);
   return <span className="move-summary">{bits.join(" · ")}</span>;
 }

@@ -7,12 +7,12 @@ export function Header() {
   const { t, locale, setLocale } = useI18n();
   return (
     <header className="site-header">
-      <Link href="/" className="brand">
-        <span className="brand-mark">≋</span> {t("appName")}
+      <Link href="/" className="wordmark">
+        Puro<i>·</i>Humo
       </Link>
       <div className="lang" role="group" aria-label={t("language")}>
         {LOCALES.map((l) => (
-          <button key={l} className={l === locale ? "active" : ""} onClick={() => setLocale(l)}>
+          <button key={l} aria-pressed={l === locale} onClick={() => setLocale(l)}>
             {l.toUpperCase()}
           </button>
         ))}

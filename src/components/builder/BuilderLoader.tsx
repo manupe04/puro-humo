@@ -40,8 +40,8 @@ export function BuilderLoader({ source }: { source: BuilderSource }) {
       .catch(() => setState("error"));
   }, [source]);
 
-  if (state === "error") return <p className="page card">{t("invalidLink")}</p>;
-  if (!state) return <p className="page muted">{t("loading")}</p>;
+  if (state === "error") return <p className="page-message">{t("invalidLink")}</p>;
+  if (!state) return <p className="page-message">{t("loading")}</p>;
   return (
     <BuilderView
       club={state.club}

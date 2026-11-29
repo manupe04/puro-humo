@@ -1,4 +1,5 @@
 "use client";
+import { Wand2 } from "lucide-react";
 import { useState } from "react";
 import type { Build } from "@/domain/build";
 import { PREDEFINED_FORMATIONS, formationLabel, isValidFormation, parseFormation, slotPositions, type Formation } from "@/domain/formation";
@@ -13,6 +14,8 @@ export function shortName(name: string): string {
   const parts = name.split(" ");
   return parts.length > 1 ? parts.slice(1).join(" ") : name;
 }
+
+const CUSTOM = "custom";
 
 export function Pitch({
   build,
@@ -37,9 +40,10 @@ export function Pitch({
 }) {
   const { t, locale } = useI18n();
   const [selected, setSelected] = useState<Selection>(null);
+  const [customOpen, setCustomOpen] = useState(false);
   const positions = slotPositions(build.formation);
   const label = formationLabel(build.formation);
-  const isPredefined = PREDEFINED_FORMATIONS.some((f) => formationLabel(parseFormation(f)!) === label);
+  const predefined = PREDEFINED_FORMATIONS.find((f) => f === label);
 
   function apply(from: Selection, to: Selection) {
     if (!from || !to || readOnly || !onLineup) return;
@@ -78,21 +82,23 @@ export function Pitch({
           },
         };
 
-  // Rows top to bottom: forwards, midfielders, defenders, goalkeeper.
-  const rows: number[][] = [];
   const idx = (pos: string) => positions.map((p, i) => (p === pos ? i : -1)).filter((i) => i >= 0);
-  rows.push(idx("FWD"), idx("MID"), idx("DEF"), idx("GK"));
+  const rows = [idx("FWD"), idx("MID"), idx("DEF"), idx("GK")];
 
   return (
-    <section className="pitch-wrap">
-      {!readOnly && (
-        <div className="pitch-controls">
-          <label>
-            {t("formation")}{" "}
+    <section className="pitch-col" aria-label={t("starters")}>
+      <div className="pitch-controls">
+        {readOnly ? (
+          <strong className="section-title">{label}</strong>
+        ) : (
+          <>
             <select
-              value={isPredefined ? PREDEFINED_FORMATIONS.find((f) => formationLabel(parseFormation(f)!) === label) : "custom"}
+              aria-label={t("formation")}
+              value={customOpen || !predefined ? CUSTOM : predefined}
               onChange={(e) => {
-                if (e.target.value !== "custom") onFormation?.(parseFormation(e.target.value)!);
+                if (e.target.value === CUSTOM) return setCustomOpen(true);
+                setCustomOpen(false);
+                onFormation?.(parseFormation(e.target.value)!);
               }}
             >
               {PREDEFINED_FORMATIONS.map((f) => (
@@ -100,18 +106,22 @@ export function Pitch({
                   {f}
                 </option>
               ))}
-              <option value="custom">{t("customFormation")} ({label})</option>
+              <option value={CUSTOM}>
+                {t("customFormation")}
+                {!predefined ? ` (${label})` : ""}
+              </option>
             </select>
-          </label>
-          <CustomFormation formation={build.formation} onChange={(f) => onFormation?.(f)} />
-          <button className="secondary" onClick={onRepropose}>
-            {t("resetLineup")}
-          </button>
-        </div>
-      )}
+            {(customOpen || !predefined) && <CustomFormation formation={build.formation} onChange={(f) => onFormation?.(f)} />}
+            <button className="btn-quiet" onClick={onRepropose}>
+              <Wand2 size={15} strokeWidth={1.75} /> {t("resetLineup")}
+            </button>
+          </>
+        )}
+      </div>
       <div className="pitch-and-bench">
-        <div className="pitch" aria-label={t("starters")}>
-          <div className="pitch-formation">{label}</div>
+        <div className="pitch">
+          <span className="pitch-box top" aria-hidden="true" />
+          <span className="pitch-box bottom" aria-hidden="true" />
           {rows.map((row, r) => (
             <div className="pitch-row" key={r}>
               {row.map((slot) => {
@@ -122,8 +132,9 @@ export function Pitch({
                     key={slot}
                     className={`pitch-player ${sel ? "selected" : ""} ${p ? "" : "empty"}`}
                     onClick={() => click({ kind: "slot", index: slot })}
+                    aria-pressed={sel}
+                    aria-label={`${t(`pos_${positions[slot]}` as MessageKey)}: ${p?.name ?? t("emptySlot")}`}
                     {...dragProps({ kind: "slot", index: slot })}
-                    title={p?.name}
                   >
                     <span className="shirt">{t(`pos_${positions[slot]}` as MessageKey)}</span>
                     <span className="pname">{p ? shortName(p.name) : t("emptySlot")}</span>
@@ -136,9 +147,9 @@ export function Pitch({
         </div>
         <aside className="bench">
           <div className="coach">
-            <span className="muted small">{t("headCoach")}</span>
+            <div className="bench-label">{t("headCoach")}</div>
             {readOnly ? (
-              <strong>{build.headCoach ?? realHeadCoach ?? "—"}</strong>
+              <p style={{ marginBottom: 12, fontWeight: 600 }}>{build.headCoach ?? realHeadCoach ?? "—"}</p>
             ) : (
               <input
                 value={build.headCoach ?? realHeadCoach ?? ""}
@@ -147,7 +158,9 @@ export function Pitch({
               />
             )}
           </div>
-          <h3>{t("substitutes")}</h3>
+          <div className="bench-label">
+            {t("substitutes")} <span className="num">({substitutes.length})</span>
+          </div>
           <ul>
             {substitutes.map((p) => {
               const sel = selected?.kind === "sub" && selected.playerId === p.id;
@@ -155,10 +168,12 @@ export function Pitch({
                 <li key={p.id}>
                   <button
                     className={`bench-player ${sel ? "selected" : ""}`}
+                    aria-pressed={sel}
                     onClick={() => click({ kind: "sub", playerId: p.id })}
                     {...dragProps({ kind: "sub", playerId: p.id })}
                   >
-                    <span className="pos-tag">{t(`pos_${p.position}` as MessageKey)}</span> {p.name}
+                    <span className={`pos-tag pos-${p.position}`}>{t(`pos_${p.position}` as MessageKey)}</span>
+                    {p.name}
                   </button>
                 </li>
               );
@@ -166,25 +181,25 @@ export function Pitch({
           </ul>
         </aside>
       </div>
-      {!readOnly && <p className="muted small">{t("tapToSwap")}</p>}
+      {!readOnly && <p className="pitch-hint">{t("tapToSwap")}</p>}
     </section>
   );
 }
 
 function CustomFormation({ formation, onChange }: { formation: Formation; onChange: (f: Formation) => void }) {
   const { t } = useI18n();
-  const [draft, setDraft] = useState(formation);
-  const field = (key: keyof Formation, label: string) => (
-    <label>
-      {label}{" "}
+  const [draft, setDraft] = useState({ def: formation.def, mid: formation.mid, fwd: formation.fwd });
+  const total = draft.def + draft.mid + draft.fwd;
+  const field = (key: keyof typeof draft, label: string) => (
+    <label className="row" style={{ gap: 4 }}>
+      {label}
       <input
         type="number"
         min={1}
         max={6}
-        className="tiny"
         value={draft[key]}
         onChange={(e) => {
-          const next = { def: draft.def, mid: draft.mid, fwd: draft.fwd, [key]: Number(e.target.value) };
+          const next = { ...draft, [key]: Number(e.target.value) };
           setDraft(next);
           if (isValidFormation(next)) onChange(next);
         }}
@@ -192,12 +207,11 @@ function CustomFormation({ formation, onChange }: { formation: Formation; onChan
     </label>
   );
   return (
-    <details className="custom-formation">
-      <summary>{t("customFormation")}</summary>
+    <div className="custom-formation">
       {field("def", t("defenders"))}
       {field("mid", t("midfielders"))}
       {field("fwd", t("forwards"))}
-      {!isValidFormation(draft) && <span className="neg small"> = {draft.def + draft.mid + draft.fwd}/10</span>}
-    </details>
+      {total !== 10 && <span className="neg num">{total}/10</span>}
+    </div>
   );
 }

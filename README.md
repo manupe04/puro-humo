@@ -27,4 +27,7 @@ npm run data:build   # write public/data from the caches (no network)
 
 ## Deploy
 
-Vercel. Set `NEXT_PUBLIC_SITE_URL` so Open Graph image URLs are absolute.
+- **GitHub Pages** (static, see docs/adr/0004): push to `main` runs `.github/workflows/pages.yml`. One-time setup: repository Settings → Pages → Source: **GitHub Actions**. The site is served at `https://<owner>.github.io/<repo>/`.
+  Local check: `STATIC_EXPORT=1 NEXT_PUBLIC_BASE_PATH=/puro-humo npx next build` and serve `out/` under `/puro-humo`.
+- **Vercel** (adds per-Build Open Graph previews): default `next build`; set `NEXT_PUBLIC_SITE_URL`.
+- `node scripts/site/make-og.mjs` regenerates the site-wide preview image `public/og.png`.
