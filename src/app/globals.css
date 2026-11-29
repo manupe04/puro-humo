@@ -123,7 +123,6 @@ main { min-height: 70vh; }
 .stat-sub.pos { color: var(--pos); }
 .stat-sub.neg { color: var(--neg); }
 .stat.rules { grid-column: span 2; }
-@media (max-width: 600px) { .stat.rules { grid-column: auto; } }
 .rule-list { list-style: none; margin: 4px 0 0; padding: 0; font-size: 0.85rem; }
 .rule-list .ok { color: var(--pos); }
 .rule-list .err { color: var(--neg); font-weight: 600; }
@@ -215,3 +214,15 @@ main { min-height: 70vh; }
 .search-results button:hover { background: var(--bg); }
 .custom-player { margin-top: 10px; padding: 10px; background: var(--bg); border-radius: 8px; }
 .badge { flex-shrink: 0; }
+
+@media (max-width: 520px) {
+  .pitch-player { width: auto; flex: 1 1 0; min-width: 0; max-width: 82px; }
+  .pitch-row { padding: 0 2px; }
+  .pitch-player .pname { max-width: 100%; font-size: 0.68rem; }
+  .pitch-player .shirt { width: 32px; height: 32px; }
+  .dashboard { grid-template-columns: 1fr 1fr; }
+  .stat-value { font-size: 1.2rem; }
+  .stat.rules { grid-column: 1 / -1; }
+  .field input, .field select { width: 120px; }
+  .share-bar { justify-content: flex-start; }
+}

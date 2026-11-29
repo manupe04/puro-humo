@@ -50,7 +50,7 @@ describe("Estimated value", () => {
 
 describe("Formation", () => {
   it("parses predefined formations, merging midfield lines", () => {
-    expect(parseFormation("4-2-3-1")).toEqual({ def: 4, mid: 5, fwd: 1 });
+    expect(parseFormation("4-2-3-1")).toEqual({ def: 4, mid: 5, fwd: 1, label: "4-2-3-1" });
     expect(parseFormation("4-4-3")).toBeNull();
   });
 

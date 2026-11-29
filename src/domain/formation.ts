@@ -5,6 +5,8 @@ export interface Formation {
   def: number;
   mid: number;
   fwd: number;
+  /** Original label when it has extra lines, e.g. "4-2-3-1" for 4/5/1. */
+  label?: string;
 }
 
 export const PREDEFINED_FORMATIONS = ["4-4-2", "4-3-3", "4-2-3-1", "3-5-2", "5-3-2", "4-1-3-2"] as const;
@@ -19,7 +21,7 @@ export function parseFormation(text: string): Formation | null {
   const def = parts[0];
   const fwd = parts[parts.length - 1];
   const mid = parts.slice(1, -1).reduce((s, n) => s + n, 0);
-  const f = { def, mid, fwd };
+  const f: Formation = parts.length > 3 ? { def, mid, fwd, label: parts.join("-") } : { def, mid, fwd };
   return isValidFormation(f) ? f : null;
 }
 
@@ -28,7 +30,7 @@ export function isValidFormation(f: Formation): boolean {
 }
 
 export function formationLabel(f: Formation): string {
-  return `${f.def}-${f.mid}-${f.fwd}`;
+  return f.label ?? `${f.def}-${f.mid}-${f.fwd}`;
 }
 
 /** Position expected at each of the 11 slots, in slot order (GK, DEF…, MID…, FWD…). */

@@ -184,7 +184,7 @@ function CustomFormation({ formation, onChange }: { formation: Formation; onChan
         className="tiny"
         value={draft[key]}
         onChange={(e) => {
-          const next = { ...draft, [key]: Number(e.target.value) };
+          const next = { def: draft.def, mid: draft.mid, fwd: draft.fwd, [key]: Number(e.target.value) };
           setDraft(next);
           if (isValidFormation(next)) onChange(next);
         }}
