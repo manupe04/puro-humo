@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "data:fetch": "NODE_USE_ENV_PROXY=1 tsx scripts/data/fetch-api-football.ts",
+    "data:fetch": "tsx scripts/data/fetch-api-football.ts",
     "data:tm": "tsx scripts/data/fetch-transfermarkt.ts",
     "data:build": "tsx scripts/data/build-static.ts",
     "data:fx": "tsx scripts/data/fetch-fx.ts"
@@ -33,6 +33,7 @@
     "eslint-config-next": "15.5.29",
     "tsx": "^4.23.15",
     "typescript": "^5",
+    "undici": "^7.30.2",
     "vitest": "^5.1.2"
   }
 }

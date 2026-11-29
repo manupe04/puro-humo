@@ -9,6 +9,20 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { EnvHttpProxyAgent, setGlobalDispatcher } from "undici";
+
+// Local runs: read API_FOOTBALL_KEY from .env.local (gitignored), if present.
+const ENV_FILE = path.join(process.cwd(), ".env.local");
+if (existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
+
+// Cloud sessions route traffic through an HTTPS proxy that Node's fetch ignores by default.
+if (process.env.HTTPS_PROXY || process.env.https_proxy) setGlobalDispatcher(new EnvHttpProxyAgent());
+
+/**
+ * The key is never committed. Locally it comes from API_FOOTBALL_KEY; in a Claude Code cloud
+ * session the proxy injects the real key and replaces this placeholder.
+ */
+const API_KEY = process.env.API_FOOTBALL_KEY || "placeholder";
 
 const BASE_URL = "https://v3.football.api-sports.io";
 export const CACHE_DIR = path.join(process.cwd(), "data", "cache", "api-football");
@@ -68,8 +82,7 @@ async function rawGet<T>(endpoint: string, params: Params): Promise<ApiResponse<
   lastRequestAt = Date.now();
   const url = new URL(`${BASE_URL}/${endpoint}`);
   for (const [k, v] of Object.entries(params)) url.searchParams.set(k, String(v));
-  // The session proxy injects the real key; never put a real key here.
-  const res = await fetch(url, { headers: { "x-apisports-key": "placeholder" } });
+  const res = await fetch(url, { headers: { "x-apisports-key": API_KEY } });
   const remaining = res.headers.get("x-ratelimit-requests-remaining");
   if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
   const body = (await res.json()) as ApiResponse<T>;

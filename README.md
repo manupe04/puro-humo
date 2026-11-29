@@ -21,7 +21,17 @@ npm run data:fetch -- --league liga-profesional --season 2024   # API-Football, 
 npm run data:build   # write public/data from the caches (no network)
 ```
 
-- `data:fetch` checks `/status` first and spends at most the remaining daily quota (`--budget N` to cap it, `--teams 451,435` to limit clubs). Re-run it on later days to resume; cached responses are never re-fetched. The session proxy injects the API key; the script sends a placeholder.
+### API-Football from your own computer
+
+API-Football suspends Free accounts used from shared or rotating IPs (cloud sandboxes, proxies, VPNs), so run the fetch from a machine with a stable IP:
+
+1. Copy `.env.example` to `.env.local` and set `API_FOOTBALL_KEY` (from dashboard.api-football.com). `.env.local` is gitignored.
+2. `npm install`, then `npm run data:fx && npm run data:tm && npm run data:fetch -- --league liga-profesional --season 2024`.
+3. When the fetch reports "Done" (re-run on later days until it does), `npm run data:build` and commit only `public/data/`. The raw caches in `data/cache/` stay local.
+
+In a Claude Code cloud session no key is needed: the session proxy injects it, and the script sends a placeholder.
+
+- `data:fetch` checks `/status` first and spends at most the remaining daily quota (`--budget N` to cap it, `--teams 451,435` to limit clubs). Re-run it on later days to resume; cached responses are never re-fetched.
 - Player matching overrides between API-Football and Transfermarkt go in `data/player-matches.json` (`{"af:123": "tm:456"}`, or `null` to force no match).
 - Squad rules per league/season: `src/config/squadRules/*.json`. Club display names: `src/config/clubs.ts`. Leagues and seasons: `src/config/leagues.ts`.
 
