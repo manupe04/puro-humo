@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Puro Humo
 
-## Getting Started
+Unofficial squad builder for Argentine football clubs. See `docs/PRODUCT.md`, `GLOSSARY.md` and `docs/adr/`.
 
-First, run the development server:
+## Develop
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm test           # domain unit tests (money, rules, form, codec)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data layer
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+The app only reads `public/data/**` (committed). To regenerate it:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run data:tm      # download transfermarkt-datasets CSVs once (data/cache/transfermarkt)
+npm run data:fetch -- --league liga-profesional --season 2024   # API-Football, cached + resumable
+npm run data:build   # write public/data from the caches (no network)
+```
 
-## Learn More
+- `data:fetch` checks `/status` first and spends at most the remaining daily quota (`--budget N` to cap it, `--teams 451,435` to limit clubs). Re-run it on later days to resume; cached responses are never re-fetched. The session proxy injects the API key; the script sends a placeholder.
+- Player matching overrides between API-Football and Transfermarkt go in `data/player-matches.json` (`{"af:123": "tm:456"}`, or `null` to force no match).
+- Squad rules per league/season: `src/config/squadRules/*.json`. Club display names: `src/config/clubs.ts`. Leagues and seasons: `src/config/leagues.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Vercel. Set `NEXT_PUBLIC_SITE_URL` so Open Graph image URLs are absolute.
