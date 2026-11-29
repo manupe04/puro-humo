@@ -15,6 +15,7 @@ npm test           # domain unit tests (money, rules, form, codec)
 The app only reads `public/data/**` (committed). To regenerate it:
 
 ```bash
+npm run data:fx      # daily EUR→USD rates (Frankfurter/ECB), cached per year
 npm run data:tm      # download transfermarkt-datasets CSVs once (data/cache/transfermarkt)
 npm run data:fetch -- --league liga-profesional --season 2024   # API-Football, cached + resumable
 npm run data:build   # write public/data from the caches (no network)

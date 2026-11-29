@@ -4,9 +4,20 @@
   "homeCountry": "Argentina",
   "foreignLoanAbroadExemptMonths": 12,
   "rules": [
-    { "kind": "maxForeignRegistered", "limit": 6, "severity": "error" },
-    { "kind": "maxForeignStarters", "limit": 5, "severity": "error" },
-    { "kind": "maxLoanedOutAbroad", "limit": 6, "severity": "error" },
-    { "kind": "minGoalkeepers", "limit": 3, "severity": "warning", "unverified": true }
+    {
+      "kind": "maxForeignRegistered",
+      "limit": 6,
+      "severity": "error"
+    },
+    {
+      "kind": "maxForeignMatchday",
+      "limit": 5,
+      "severity": "error"
+    },
+    {
+      "kind": "maxLoanedOutAbroad",
+      "limit": 6,
+      "severity": "error"
+    }
   ]
 }

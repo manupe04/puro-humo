@@ -10,7 +10,8 @@
     "test": "vitest run",
     "data:fetch": "NODE_USE_ENV_PROXY=1 tsx scripts/data/fetch-api-football.ts",
     "data:tm": "tsx scripts/data/fetch-transfermarkt.ts",
-    "data:build": "tsx scripts/data/build-static.ts"
+    "data:build": "tsx scripts/data/build-static.ts",
+    "data:fx": "tsx scripts/data/fetch-fx.ts"
   },
   "dependencies": {
     "fflate": "^0.8.3",

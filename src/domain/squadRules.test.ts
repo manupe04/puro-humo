@@ -10,7 +10,7 @@ const config: SquadRulesConfig = {
   foreignLoanAbroadExemptMonths: 12,
   rules: [
     { kind: "maxForeignRegistered", limit: 2, severity: "error" },
-    { kind: "maxForeignStarters", limit: 1, severity: "error" },
+    { kind: "maxForeignMatchday", limit: 1, severity: "error" },
     { kind: "maxLoanedOutAbroad", limit: 1, severity: "error" },
     { kind: "minGoalkeepers", limit: 2, severity: "warning", unverified: true },
   ],
@@ -53,14 +53,14 @@ describe("checkSquadRules", () => {
     expect(r.find((x) => x.kind === "maxLoanedOutAbroad")).toMatchObject({ count: 2, excess: 1 });
   });
 
-  it("limits foreigners among the Starters", () => {
+  it("limits foreigners in the whole squad, starters or not", () => {
     const r = checkSquadRules(config, {
       squad: [uru("1"), uru("2")],
-      starterIds: ["1", "2"],
+      starterIds: [],
       loansOut: [],
       naturalised: new Set(),
     });
-    expect(r.find((x) => x.kind === "maxForeignStarters")).toMatchObject({ count: 2, excess: 1 });
+    expect(r.find((x) => x.kind === "maxForeignMatchday")).toMatchObject({ count: 2, excess: 1 });
   });
 
   it("treats unverified rules as warnings that do not block sharing", () => {

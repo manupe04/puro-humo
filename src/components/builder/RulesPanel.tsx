@@ -21,7 +21,6 @@ export function RulesPanel({ summary }: { summary: BuildSummary }) {
         ))}
         {missingStarters && <li className="warn">! {t("incomplete11")}</li>}
       </ul>
-      {summary.rules.some((r) => r.kind === "maxForeignStarters") && <p className="muted tiny-text">{t("matchdayApprox")}</p>}
     </div>
   );
 }

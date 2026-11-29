@@ -11,7 +11,7 @@ import { LEAGUES, type LeagueConfig } from "../../src/config/leagues";
 import type { Player, Position } from "../../src/domain/player";
 import { mostUsedFormation, parseFormation } from "../../src/domain/formation";
 import type { ClubFile, DataIndex, LeagueFile, MarketFile, MarketRow } from "../../src/data/types";
-import { readTm, tmCitizenships, tmMarketValue, type TmAppearance, type TmData, type TmGame, type TmPlayer } from "./transfermarkt";
+import { loadEurUsd, readTm, tmCitizenships, tmMarketValue, type TmAppearance, type TmData, type TmGame, type TmPlayer } from "./transfermarkt";
 import { buildApiFootballSeason } from "./fromApiFootball";
 
 const OUT = path.join(process.cwd(), "public", "data");
@@ -66,7 +66,16 @@ async function loadTransfermarkt(): Promise<TmData> {
       { name: c.name, country: c.country_name, tier: c.sub_type },
     ]),
   );
-  return { players, playersById: new Map(players.map((p) => [p.player_id, p])), latestValuation, competitions, asOf: day(asOf) };
+  const eurUsd = loadEurUsd();
+  return {
+    players,
+    playersById: new Map(players.map((p) => [p.player_id, p])),
+    latestValuation,
+    competitions,
+    asOf: day(asOf),
+    eurUsd,
+    eurUsdDates: Object.keys(eurUsd).sort(),
+  };
 }
 
 function clubConfigForTm(tmId: string, tmName: string) {

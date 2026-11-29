@@ -4,7 +4,7 @@ The app reads only static JSON under `public/data`, written by `scripts/data/bui
 
 Each league season in `src/config/leagues.ts` names its squad source. `api-football` is the target (squads, head coaches, lineups, ratings, enriched with Transfermarkt values). `transfermarkt` is an interim source used when API-Football data is not available: Real squads come from Transfermarkt's current clubs, the Head coach and Formation from its last 10 games, and recent minutes are approximated as 90 per start (Transfermarkt has no Argentine appearance minutes). There are no match ratings, so Form is "not enough data" for everyone.
 
-Transfermarkt values are in EUR and converted to USD with one fixed rate (`src/config/currency.ts`) at build time.
+Transfermarkt values are in EUR. At build time each one is converted to USD with the ECB EUR→USD fixing of its valuation date (or the last fixing before it), fetched from Frankfurter (free, no key) and cached per year in `data/cache/fx`.
 
 ## Consequences
 

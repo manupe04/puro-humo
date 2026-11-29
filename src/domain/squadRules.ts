@@ -5,7 +5,7 @@ export type RuleSeverity = "error" | "warning";
 
 export type SquadRule =
   | { kind: "maxForeignRegistered"; limit: number; severity: RuleSeverity; unverified?: boolean }
-  | { kind: "maxForeignStarters"; limit: number; severity: RuleSeverity; unverified?: boolean }
+  | { kind: "maxForeignMatchday"; limit: number; severity: RuleSeverity; unverified?: boolean }
   | { kind: "maxLoanedOutAbroad"; limit: number; severity: RuleSeverity; unverified?: boolean }
   | { kind: "maxSquadSize"; limit: number; severity: RuleSeverity; unverified?: boolean }
   | { kind: "minGoalkeepers"; limit: number; severity: RuleSeverity; unverified?: boolean };
@@ -61,11 +61,10 @@ export function checkSquadRules(config: SquadRulesConfig, input: SquadRulesInput
         count = inSquad + loanedStillCounting;
         break;
       }
-      case "maxForeignStarters": {
-        const ids = new Set(input.starterIds);
-        count = input.squad.filter((p) => ids.has(p.id) && foreign(p)).length;
+      case "maxForeignMatchday":
+        // Applies to the whole squad (Starters and Substitutes), not only the eleven.
+        count = input.squad.filter(foreign).length;
         break;
-      }
       case "maxLoanedOutAbroad":
         count = input.loansOut.filter(({ move }) => move.abroad).length;
         break;

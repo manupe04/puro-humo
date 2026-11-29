@@ -3,7 +3,8 @@ import { createReadStream } from "node:fs";
 import path from "node:path";
 import { createGunzip } from "node:zlib";
 import { parse } from "csv-parse";
-import { EUR_TO_USD } from "../../src/config/currency";
+import { readdirSync, readFileSync } from "node:fs";
+import { rateOn, type DailyRates } from "../../src/domain/fx";
 import type { Player } from "../../src/domain/player";
 
 const TM_DIR = path.join(process.cwd(), "data", "cache", "transfermarkt");
@@ -62,6 +63,9 @@ export interface TmData {
   players: TmPlayer[];
   playersById: Map<string, TmPlayer>;
   latestValuation: Map<string, { date: string; eur: number }>;
+  /** Daily EUR→USD rates. */
+  eurUsd: DailyRates;
+  eurUsdDates: string[];
   competitions: Map<string, { name: string; country: string; tier: string }>;
   asOf: string;
 }
@@ -70,7 +74,9 @@ export function tmMarketValue(tm: TmData, p: TmPlayer): Player["marketValue"] {
   const eur = Number(p.market_value_in_eur);
   if (!eur) return undefined;
   const asOf = tm.latestValuation.get(p.player_id)?.date ?? tm.asOf;
-  return { usd: Math.round((eur * EUR_TO_USD) / 1000) * 1000, asOf };
+  const rate = rateOn(tm.eurUsd, asOf, tm.eurUsdDates);
+  if (rate === null) throw new Error("No EUR→USD rates cached: run scripts/data/fetch-fx.ts");
+  return { usd: Math.round((eur * rate) / 1000) * 1000, asOf };
 }
 
 export function tmCitizenships(p: TmPlayer): string[] {
@@ -81,3 +87,13 @@ export function tmCitizenships(p: TmPlayer): string[] {
   return list;
 }
 
+
+/** Daily EUR→USD rates cached by scripts/data/fetch-fx.ts. */
+export function loadEurUsd(): DailyRates {
+  const dir = path.join(process.cwd(), "data", "cache", "fx");
+  const rates: DailyRates = {};
+  for (const f of readdirSync(dir).filter((f) => f.startsWith("EUR-USD-"))) {
+    Object.assign(rates, JSON.parse(readFileSync(path.join(dir, f), "utf8")));
+  }
+  return rates;
+}
