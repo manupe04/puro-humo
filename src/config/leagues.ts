@@ -7,7 +7,18 @@ export interface LeagueConfig {
   apiFootballId: number;
   /** Transfermarkt competition code in dcaribou/transfermarkt-datasets, if covered. */
   transfermarktCompetition: string | null;
-  seasons: number[];
+  seasons: LeagueSeason[];
+  /** Base for the Estimated value formula, USD. */
+  estimatedValueBaseUsd: number;
+}
+
+export interface LeagueSeason {
+  season: number;
+  /**
+   * Where the Real squad comes from. "transfermarkt" is the interim source used while
+   * API-Football data for the season is not cached (no Form without match ratings).
+   */
+  squadSource: "api-football" | "transfermarkt";
 }
 
 export const LEAGUES: LeagueConfig[] = [
@@ -16,7 +27,11 @@ export const LEAGUES: LeagueConfig[] = [
     name: "Liga Profesional",
     apiFootballId: 128,
     transfermarktCompetition: "ARG1",
-    seasons: [2024],
+    seasons: [
+      { season: 2026, squadSource: "transfermarkt" },
+      { season: 2024, squadSource: "api-football" },
+    ],
+    estimatedValueBaseUsd: 1_500_000,
   },
   {
     id: "primera-nacional",
@@ -24,6 +39,7 @@ export const LEAGUES: LeagueConfig[] = [
     apiFootballId: 129,
     transfermarktCompetition: null,
     seasons: [],
+    estimatedValueBaseUsd: 250_000,
   },
 ];
 
